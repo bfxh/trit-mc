@@ -2,7 +2,7 @@
 name = "trit-mc"
 version = "0.2.0"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.101"
 description = "三值决策状态机 + Minecraft 角色托管：Reflex 层高频，Unknown 一律弃权"
 license = "MIT"
 repository = "https://github.com/bfxh/trit-mc"

@@ -1,13 +1,19 @@
-# trit-mc
+# trit-mc · Windows 上的 Minecraft 外部控制程序
 
-用三值决策状态机替你在 Minecraft 里操作角色。Windows / 零依赖 Rust / 不需要给游戏装 mod。
+这个 Rust 程序在游戏外运行，读日志判断周围情况，再通过键鼠输入控制角色。它不需要安装客户端 mod；要接收传感器数据，需要给存档安装[配套数据包](https://github.com/bfxh/trit-mc-datapacks)。
 
-配套的起源数据包（召唤师、NPC 能力、传感器）已拆到独立仓库 [`bfxh/trit-mc-datapacks`](https://github.com/bfxh/trit-mc-datapacks)。
+**交还控制权按 F8。** 如果用的是 [Fabric 客户端模组](https://github.com/bfxh/trit-fabric)，急停键是 F9。两套方案的热键不同。
+
+[启动和配置](#用法) · [控制通道](docs/CONTROLS.md) · [配置样例](trit-mc.example.toml)
+
+## 判断一次要多久，数据多久更新一次
+
+程序默认每 5 毫秒判断一次。按每秒 20 个游戏刻计算，瞄准和碰撞数据约每 100 毫秒更新一次，敌人和资源信息约每秒更新一次。两次更新之间，程序会多次使用同一份观测。
 
 ```
 三值决策层   每 5ms 一拍（默认 200Hz，可到 2000Hz）
     ↓ 投票 + 裁决（迟滞 / 弃权）
-输入注入层   SendInput 直接打进游戏窗口（键鼠，不是模拟点击）
+输入注入层   SendInput 发送键盘和鼠标输入
     ↓
 感知回填层   logs/latest.log ← 聊天框 ← 数据包 tellraw
              两条通道：100ms（瞄准/碰撞）+ 1 秒（敌人/资源）
@@ -179,7 +185,7 @@ squad_cmd_gap_ms = 1200      # 两条指令的最小间隔
 
 外部程序只能读客户端日志，所以整条链路是
 「数据包 `tellraw` → 聊天框 → `logs/latest.log` → 逐行解析」。
-这条链路的延迟完全由数据包的**发送频率**决定，而一条通道只能有一个频率。
+这条链路的延迟受数据包发送频率、游戏刻速和日志读取速度影响，而一条通道只能有一个频率。
 
 问题是"要什么"是分层的：
 
